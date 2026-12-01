@@ -35,7 +35,7 @@ jobs:
       - name: Build Rust Native Core (librx_rust_core.so for Dimensity 7050 Cortex-A78)
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
-          RUSTFLAGS: "-C target-cpu=cortex-a78"
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS: "-C target-cpu=cortex-a78"
         run: |
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
