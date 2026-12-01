@@ -1,0 +1,10 @@
+{
+  "file_format_version": "1.0.0",
+  "ICD": {
+    "library_path": "libvulkan_vortek.so",
+    "api_version": "1.3.0"
+  },
+  "rx_mali_profile": "Mali-G68-MC4",
+  "bcn_emulation": "ASTC",
+  "shader_disk_cache": true
+}

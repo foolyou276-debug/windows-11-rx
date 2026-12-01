@@ -1,0 +1,7 @@
+{
+  "driver": "mesa_virgl",
+  "opengl_version": "4.5",
+  "glsl_version": "450",
+  "target_gpu": "Mali-G68-MC4",
+  "vsync": true
+}

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rx_bg_obsidian">
+
+    <!-- Zero-Copy Native C++ / EGL Surface -->
+    <SurfaceView
+        android:id="@+id/rxDesktopSurface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Top Live Telemetry HUD -->
+    <TextView
+        android:id="@+id/tvLiveHud"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="12dp"
+        android:background="@drawable/bg_rx_glass_pill"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:text="WIN 11 RX | 60 FPS | VULKAN 2x"
+        android:textColor="@color/rx_white"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <!-- Touch Gesture Feedback Pill -->
+    <TextView
+        android:id="@+id/tvTouchAction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_rx_dark_glass"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="6dp"
+        android:text="Left Click"
+        android:textColor="@color/rx_white"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <!-- Right-Side Floating Finger Quick-Action Bar -->
+    <LinearLayout
+        android:id="@+id/floatingTouchBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_rx_dark_glass"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <Button
+            android:id="@+id/btnToggleTouchMode"
+            android:layout_width="76dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_rx_glass_pill"
+            android:text="Touch"
+            android:textAllCaps="false"
+            android:textColor="@color/rx_white"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnLiveUpscale"
+            android:layout_width="76dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_rx_glass_pill"
+            android:text="2x"
+            android:textAllCaps="false"
+            android:textColor="@color/rx_red_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnKeyboard"
+            android:layout_width="76dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_rx_glass_pill"
+            android:text="Keys"
+            android:textAllCaps="false"
+            android:textColor="@color/rx_white"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnRightClick"
+            android:layout_width="76dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_rx_glass_pill"
+            android:text="R-Click"
+            android:textAllCaps="false"
+            android:textColor="@color/rx_white"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnResetZoom"
+            android:layout_width="76dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_rx_glass_pill"
+            android:text="100%"
+            android:textAllCaps="false"
+            android:textColor="@color/rx_white"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnExitDesktop"
+            android:layout_width="76dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_rx_red_button"
+            android:text="Exit"
+            android:textAllCaps="false"
+            android:textColor="@color/rx_white"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Windows 11 RX Start Menu (Dark Red & White Glass) -->
+    <LinearLayout
+        android:id="@+id/startMenuPanel"
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="66dp"
+        android:background="@drawable/bg_rx_dark_glass"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="WINDOWS 11 RX • START"
+            android:textColor="@color/rx_red_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="• Box64 ARMv8.2-A (Dimensity 7050)
+• Wine WoW64 Container Ready
+• Pre-bundled Vulkan (Vortek) &amp; OpenGL (VirGL)
+• Pinch to Zoom • 2-Finger Tap = Right Click"
+            android:textColor="@color/rx_white"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnCloseStart"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_rx_red_button"
+            android:text="Close Start Menu"
+            android:textAllCaps="false"
+            android:textColor="@color/rx_white" />
+    </LinearLayout>
+
+    <!-- Centered Windows 11 RX Dark Glass Taskbar -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_rx_dark_glass"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <Button
+            android:id="@+id/btnStartMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_rx_red_button"
+            android:paddingHorizontal="14dp"
+            android:text="RX START"
+            android:textColor="@color/rx_white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</FrameLayout>

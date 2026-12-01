@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Windows11RX" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/rx_bg_obsidian</item>
+        <item name="android:statusBarColor">@color/rx_bg_obsidian</item>
+        <item name="android:navigationBarColor">@color/rx_bg_obsidian</item>
+        <item name="colorPrimary">@color/rx_red_primary</item>
+        <item name="colorOnPrimary">@color/rx_white</item>
+    </style>
+</resources>

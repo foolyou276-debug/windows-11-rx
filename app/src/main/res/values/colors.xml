@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rx_bg_obsidian">#09090D</color>
+    <color name="rx_glass_dark">#CC14141D</color>
+    <color name="rx_glass_border">#38FFFFFF</color>
+    <color name="rx_red_primary">#FF1E32</color>
+    <color name="rx_red_glow">#55FF1E32</color>
+    <color name="rx_white">#F8FAFC</color>
+    <color name="rx_white_muted">#B8C1D1</color>
+</resources>
