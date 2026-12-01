@@ -488,3 +488,29 @@ if cmake_file.exists():
         cmtxt = "# RX_CORTEX_A78_OPT\nadd_compile_options(-O3 -mtune=cortex-a78)\n" + cmtxt
         cmake_file.write_text(cmtxt, encoding="utf-8")
         print("Applied Cortex-A78 -O3 C++ tuning in:", cmake_file)
+
+# 9. Optimization #3: Auto-Tune Container Defaults for Dimensity 7050 (Mali Wrapper + 8 Cores + 960x544)
+for cfile in root.rglob("Container.java"):
+    ctxt = cfile.read_text(encoding="utf-8", errors="ignore")
+    orig = ctxt
+    # Set default screen size to smooth 960x544 (ideal for 2x FSR/SGSR upscale on Mali-G68)
+    ctxt = re.sub(r'(DEFAULT_SCREEN_SIZE\s*=\s*")[^"]+(")', r'\g<1>960x544\g<2>', ctxt)
+    # Default graphics driver to Mali wrapper instead of Adreno turnip
+    ctxt = re.sub(r'(DEFAULT_GRAPHICS_DRIVER\s*=\s*")turnip(")', r'\g<1>wrapper\g<2>', ctxt, flags=re.IGNORECASE)
+    # Unlock all 8 cores (0-7) by default
+    ctxt = re.sub(r'(cpuList\s*=\s*")[^"]+(")', r'\g<1>0,1,2,3,4,5,6,7\g<2>', ctxt)
+    ctxt = re.sub(r'(cpuListWoW64\s*=\s*")[^"]+(")', r'\g<1>0,1,2,3,4,5,6,7\g<2>', ctxt)
+    if ctxt != orig:
+        cfile.write_text(ctxt, encoding="utf-8")
+        print("Applied Dimensity 7050 Container Defaults (Wrapper + 8 Cores + 960x544) in:", cfile)
+
+# 10. Ensure largeHeap & hardwareAccelerated in AndroidManifest.xml
+manifest = root / "app/src/main/AndroidManifest.xml"
+if manifest.exists():
+    mtxt = manifest.read_text(encoding="utf-8", errors="ignore")
+    if "android:largeHeap" not in mtxt:
+        mtxt = mtxt.replace("<application", '<application\n        android:largeHeap="true"', 1)
+    if "android:hardwareAccelerated" not in mtxt:
+        mtxt = mtxt.replace("<application", '<application\n        android:hardwareAccelerated="true"', 1)
+    manifest.write_text(mtxt, encoding="utf-8")
+    print("Ensured largeHeap & hardwareAccelerated in:", manifest)
