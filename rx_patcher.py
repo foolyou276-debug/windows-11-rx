@@ -471,9 +471,9 @@ for bfile in root.rglob("Box64PresetManager.java"):
         {var}.put("DXVK_STATE_CACHE", "1");
         {var}.put("DXVK_ASYNC", "1");
         {var}.put("DXVK_FRAME_RATE", "60");
-        {var}.put("DXVK_CONFIG", "dxgi.maxDeviceMemory=3072;dxgi.maxSharedMemory=3072;dxgi.syncInterval=1;");
+        {var}.put("DXVK_CONFIG", "dxgi.maxDeviceMemory=4096;dxgi.maxSharedMemory=4096;dxgi.syncInterval=1;");
         {var}.put("PULSE_LATENCY_MSEC", "60");
-        {var}.put("WINEDLLOVERRIDES", "winemenubuilder.exe=d");
+        // winemenubuilder enabled for Desktop & Start Menu shortcuts
         return {var};'''
         new_btxt = re.sub(rf'return\s+{var}\s*;', gpu_opt_inject, btxt, count=1)
         if new_btxt != btxt:
@@ -658,11 +658,11 @@ for bfile in root.rglob("Box64PresetManager.java"):
         var = m_var.group(1)
         fast_bridge = f'''
         // === RX_BOX64_FAST_CPU_BRIDGE: Hardware LSE/RCPC + Zero-Stall Box64 <-> CPU Talk ===
-        {var}.put("BOX64_DYNAREC_WEAKBARRIER", "2");
+        {var}.put("BOX64_DYNAREC_WEAKBARRIER", "1");
         {var}.put("BOX64_DYNAREC_CALLRET", "2");
         {var}.put("BOX64_DYNAREC_DF", "1");
         {var}.put("BOX64_DYNAREC_FORWARD", "512");
-        {var}.put("BOX64_DYNAREC_BIGBLOCK", "3");
+        {var}.put("BOX64_DYNAREC_BIGBLOCK", "2");
         {var}.put("BOX64_DYNAREC_ALIGNED_ATOMICS", "1");
         {var}.put("BOX64_DYNAREC_FASTNAN", "1");
         {var}.put("BOX64_DYNAREC_FASTROUND", "1");
@@ -769,3 +769,33 @@ for xact in root.rglob("XServerDisplayActivity.java"):
         if new_xtxt != xtxt:
             xact.write_text(new_xtxt, encoding="utf-8")
             print("Hooked Android ADPF live into XServerDisplayActivity.java!")
+
+
+# 16. RX_4GB_VRAM_CLAUDE_FIX: 4GB VRAM Default, Windows 10, Mali GPU Allow, Claude/Electron/WebView2 Fix
+for bfile in root.rglob("Box64PresetManager.java"):
+    btxt = bfile.read_text(encoding="utf-8", errors="ignore")
+    m_var = re.search(r'EnvVars\s+(\w+)\s*=\s*new\s+EnvVars\(\)\s*;', btxt)
+    if m_var and "RX_CLAUDE_WEBVIEW_FIX" not in btxt:
+        var = m_var.group(1)
+        fix_block = f'''
+        // === RX_CLAUDE_WEBVIEW_FIX: 4GB VRAM + GPU Force + Electron/Claude/WebView2 Sandbox Fix ===
+        {var}.put("BOX64_DYNAREC_STRONGMEM", "1");
+        {var}.put("ELECTRON_DISABLE_GPU_SANDBOX", "1");
+        {var}.put("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--no-sandbox --disable-gpu-sandbox --disable-dev-shm-usage");
+        {var}.put("CHROME_DEVEL_SANDBOX", "");
+        {var}.put("MESA_GL_VERSION_OVERRIDE", "4.5");
+        {var}.put("WINE_D3D_CONFIG", "VideoMemorySize=4096");
+        return {var};'''
+        new_btxt = re.sub(rf'return\s+{var}\s*;', fix_block, btxt, count=1)
+        if new_btxt != btxt:
+            bfile.write_text(new_btxt, encoding="utf-8")
+            print("Applied 4GB VRAM + GPU + Claude/WebView2 fix in:", bfile)
+
+for cfile in root.rglob("Container.java"):
+    ctxt = cfile.read_text(encoding="utf-8", errors="ignore")
+    orig = ctxt
+    ctxt = re.sub(r'(videoMemorySize\s*=\s*")[^"]+(")', r'\g<1>4096\g<2>', ctxt)
+    ctxt = re.sub(r'(winVersion\s*=\s*")[^"]+(")', r'\g<1>win10\g<2>', ctxt)
+    if ctxt != orig:
+        cfile.write_text(ctxt, encoding="utf-8")
+        print("Set 4096MB (4GB) VRAM & Windows 10 default in:", cfile)
