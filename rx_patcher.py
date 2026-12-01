@@ -631,7 +631,7 @@ if rx_home.exists():
         cloudCard.addView(etUrl);
 
         Button btnCloud = makePillButton("CONNECT COLAB T4 CLOUD PC (FULLSCREEN)");
-        btnCloud.setOnClickListener(v -> {
+        btnCloud.setOnClickListener(cloudView -> {
             String u = etUrl.getText().toString().trim();
             if (!u.startsWith("http")) {
                 Toast.makeText(this, "Colab se mila https://... link paste karein", Toast.LENGTH_SHORT).show();
@@ -646,7 +646,7 @@ if rx_home.exists():
         rootLayout.addView(cloudCard);
 
         saveAndRefresh();'''
-        htxt = htxt.replace("saveAndRefresh();", cloud_ui, 1)
+        htxt = htxt.replace("setContentView(scroll);", cloud_ui.replace("saveAndRefresh();", "setContentView(scroll);"), 1)
         rx_home.write_text(htxt, encoding="utf-8")
         print("Added COLAB T4 CLOUD PC mode to RxHomeActivity.java!")
 
