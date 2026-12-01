@@ -543,3 +543,109 @@ if rx_home.exists():
         )
         rx_home.write_text(htxt, encoding="utf-8")
         print("Injected Game-Changer #2 (OPPO Turbo Unlocker) into RxHomeActivity.java!")
+
+# 12. Add Full-Screen Touch "COLAB T4 CLOUD PC (15GB GPU)" Activity & Dashboard Button
+pkg_dir = root / "app/src/main/java/com/r4x/win11rx"
+pkg_dir.mkdir(parents=True, exist_ok=True)
+
+(pkg_dir / "RxCloudPcActivity.java").write_text('''package com.r4x.win11rx;
+
+import android.annotation.SuppressLint;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class RxCloudPcActivity extends AppCompatActivity {
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        WebView wv = new WebView(this);
+        wv.setBackgroundColor(Color.parseColor("#09090D"));
+        WebSettings ws = wv.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setUseWideViewPort(true);
+        ws.setLoadWithOverviewMode(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        wv.setWebViewClient(new WebViewClient());
+        String url = getIntent().getStringExtra("colab_url");
+        if (url != null && !url.trim().isEmpty()) {
+            wv.loadUrl(url.trim());
+        }
+        setContentView(wv);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        }
+    }
+}
+''', encoding="utf-8")
+
+manifest = root / "app/src/main/AndroidManifest.xml"
+mtxt = manifest.read_text(encoding="utf-8", errors="ignore")
+cloud_act = '''
+        <activity
+            android:name="com.r4x.win11rx.RxCloudPcActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+'''
+if "com.r4x.win11rx.RxCloudPcActivity" not in mtxt:
+    mtxt = mtxt.replace("</application>", cloud_act + "\n    </application>", 1)
+    manifest.write_text(mtxt, encoding="utf-8")
+
+rx_home = pkg_dir / "RxHomeActivity.java"
+if rx_home.exists():
+    htxt = rx_home.read_text(encoding="utf-8", errors="ignore")
+    if "COLAB_T4_CLOUD_CARD" not in htxt:
+        cloud_ui = '''
+        // COLAB_T4_CLOUD_CARD: Connect to Google Colab T4 (15GB GPU + Auto-Save)
+        LinearLayout cloudCard = makeGlassCard();
+        TextView cTitle = new TextView(this);
+        cTitle.setText("COLAB T4 CLOUD PC (15GB GPU • AUTO-SAVE)");
+        cTitle.setTextColor(Color.parseColor("#FF1E32"));
+        cTitle.setTextSize(11.5f);
+        cTitle.setTypeface(null, Typeface.BOLD);
+        cloudCard.addView(cTitle);
+
+        android.widget.EditText etUrl = new android.widget.EditText(this);
+        etUrl.setHint("Paste https://xxxx.trycloudflare.com/... link");
+        etUrl.setHintTextColor(Color.parseColor("#7A8499"));
+        etUrl.setTextColor(Color.parseColor("#F8FAFC"));
+        etUrl.setTextSize(12.5f);
+        etUrl.setSingleLine(true);
+        etUrl.setText(sp.getString("colab_url", ""));
+        cloudCard.addView(etUrl);
+
+        Button btnCloud = makePillButton("CONNECT COLAB T4 CLOUD PC (FULLSCREEN)");
+        btnCloud.setOnClickListener(v -> {
+            String u = etUrl.getText().toString().trim();
+            if (!u.startsWith("http")) {
+                Toast.makeText(this, "Colab se mila https://... link paste karein", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("colab_url", u).apply();
+            Intent ci = new Intent(this, RxCloudPcActivity.class);
+            ci.putExtra("colab_url", u);
+            startActivity(ci);
+        });
+        cloudCard.addView(btnCloud);
+        rootLayout.addView(cloudCard);
+
+        saveAndRefresh();'''
+        htxt = htxt.replace("saveAndRefresh();", cloud_ui, 1)
+        rx_home.write_text(htxt, encoding="utf-8")
+        print("Added COLAB T4 CLOUD PC mode to RxHomeActivity.java!")
