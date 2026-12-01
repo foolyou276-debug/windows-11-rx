@@ -1,4 +1,4 @@
-name: Build Windows 11 RX Full Engine APK
+name: Build Windows 11 RX (Java + C++ + Rust) APK
 
 on:
   push:
@@ -10,19 +10,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Windows 11 RX Patcher
+      - name: Checkout Windows 11 RX
         uses: actions/checkout@v4
 
-      - name: Clone Winlator Mali Bionic 1.2 (Full Working Engine + Submodules + LFS)
+      - name: Clone Winlator Mali Bionic 1.2 (C++ Engine + Submodules + LFS)
         run: |
           git lfs install
           git clone --depth 1 --recursive -b bionic-mali-1.2 https://github.com/GunaCharanTeja/WinlatorMali.git winlator-src
           cd winlator-src
           git submodule update --init --recursive
           git lfs pull
-
-      - name: Apply Windows 11 RX Branding & Dark Red/White Glass Patch
-        run: python3 rx_patcher.py winlator-src
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -35,14 +32,28 @@ jobs:
         with:
           packages: 'platforms;android-34 build-tools;35.0.0 ndk;29.0.14206865 cmake;3.22.1'
 
-      - name: Build Full Windows 11 RX APK (Standard Debug)
+      - name: Build Rust Native Core (librx_rust_core.so for Dimensity 7050 Cortex-A78)
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+          RUSTFLAGS: "-C target-cpu=cortex-a78"
+        run: |
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --locked
+          mkdir -p winlator-src/app/src/main/jniLibs
+          cd rx_rust_core
+          cargo ndk -t arm64-v8a --platform 26 -o ../winlator-src/app/src/main/jniLibs build --release
+
+      - name: Apply Windows 11 RX Java Dashboard, Branding, Icons & Internet Patch
+        run: python3 rx_patcher.py winlator-src
+
+      - name: Build Full Windows 11 RX APK (Java + C++ + Rust)
         working-directory: winlator-src
         run: |
           chmod +x gradlew
           ./gradlew assembleStandardDebug --no-daemon --stacktrace
 
-      - name: Upload Windows 11 RX Full Engine APK
+      - name: Upload Windows 11 RX Tri-Language APK
         uses: actions/upload-artifact@v4
         with:
-          name: Windows11-RX-Full-Engine-APK
+          name: Windows11-RX-Java-Cpp-Rust-APK
           path: winlator-src/app/build/outputs/apk/standard/debug/*.apk
