@@ -17,7 +17,8 @@ pub extern "system" fn Java_com_r4x_win11rx_RxRustCore_pinAll8Cores(
             libc::CPU_SET(core, &mut set);
         }
         let rc = libc::sched_setaffinity(0, mem::size_of::<libc::cpu_set_t>(), &set);
-        libc::setpriority(libc::PRIO_PROCESS, 0, -8);
+        libc::setpriority(libc::PRIO_PROCESS, 0, -10);
+        libc::prctl(libc::PR_SET_TIMERSLACK, 1, 0, 0, 0);
         if rc == 0 { JNI_TRUE } else { JNI_FALSE }
     }
 }

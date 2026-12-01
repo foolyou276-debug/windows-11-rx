@@ -649,3 +649,25 @@ if rx_home.exists():
         htxt = htxt.replace("saveAndRefresh();", cloud_ui, 1)
         rx_home.write_text(htxt, encoding="utf-8")
         print("Added COLAB T4 CLOUD PC mode to RxHomeActivity.java!")
+
+# 13. Box64 <-> Dimensity 7050 CPU Fast-Talk Bridge (LSE + RCPC + Deferred Flags + Long Chaining)
+for bfile in root.rglob("Box64PresetManager.java"):
+    btxt = bfile.read_text(encoding="utf-8", errors="ignore")
+    m_var = re.search(r'EnvVars\s+(\w+)\s*=\s*new\s+EnvVars\(\)\s*;', btxt)
+    if m_var and "RX_BOX64_FAST_CPU_BRIDGE" not in btxt:
+        var = m_var.group(1)
+        fast_bridge = f'''
+        // === RX_BOX64_FAST_CPU_BRIDGE: Hardware LSE/RCPC + Zero-Stall Box64 <-> CPU Talk ===
+        {var}.put("BOX64_DYNAREC_WEAKBARRIER", "2");
+        {var}.put("BOX64_DYNAREC_CALLRET", "2");
+        {var}.put("BOX64_DYNAREC_DF", "1");
+        {var}.put("BOX64_DYNAREC_FORWARD", "512");
+        {var}.put("BOX64_DYNAREC_BIGBLOCK", "3");
+        {var}.put("BOX64_DYNAREC_ALIGNED_ATOMICS", "1");
+        {var}.put("BOX64_DYNAREC_FASTNAN", "1");
+        {var}.put("BOX64_DYNAREC_FASTROUND", "1");
+        return {var};'''
+        new_btxt = re.sub(rf'return\s+{var}\s*;', fast_bridge, btxt, count=1)
+        if new_btxt != btxt:
+            bfile.write_text(new_btxt, encoding="utf-8")
+            print("Injected Box64 <-> CPU Fast-Talk Bridge into:", bfile)
