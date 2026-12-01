@@ -13,11 +13,12 @@ jobs:
       - name: Checkout Windows 11 RX Patcher
         uses: actions/checkout@v4
 
-      - name: Clone Winlator Mali Bionic 1.2 (Full Working Engine + LFS)
+      - name: Clone Winlator Mali Bionic 1.2 (Full Working Engine + Submodules + LFS)
         run: |
           git lfs install
-          git clone --depth 1 -b bionic-mali-1.2 https://github.com/GunaCharanTeja/WinlatorMali.git winlator-src
+          git clone --depth 1 --recursive -b bionic-mali-1.2 https://github.com/GunaCharanTeja/WinlatorMali.git winlator-src
           cd winlator-src
+          git submodule update --init --recursive
           git lfs pull
 
       - name: Apply Windows 11 RX Branding & Dark Red/White Glass Patch
