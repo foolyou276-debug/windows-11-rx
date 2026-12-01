@@ -457,3 +457,34 @@ for bfile in root.rglob("Box64PresetManager.java"):
 
 if not box64_patched:
     print("Note: Box64PresetManager.java not matched; skipping Box64 preset patch.")
+
+# 7. Optimization #2: Mali-G68 MC4 GPU Cache, DXVK Async, 3GB VRAM Cap, Smooth Pacing & Audio
+for bfile in root.rglob("Box64PresetManager.java"):
+    btxt = bfile.read_text(encoding="utf-8", errors="ignore")
+    m_var = re.search(r'EnvVars\s+(\w+)\s*=\s*new\s+EnvVars\(\)\s*;', btxt)
+    if m_var and "RX_MALI_G68_OPT2" not in btxt:
+        var = m_var.group(1)
+        gpu_opt_inject = f'''
+        // === RX_MALI_G68_OPT2: Mali-G68 MC4 Zero-Stutter Shader Cache + 8GB RAM Guard ===
+        {var}.put("MESA_SHADER_CACHE_DISABLE", "false");
+        {var}.put("MESA_SHADER_CACHE_MAX_SIZE", "1G");
+        {var}.put("DXVK_STATE_CACHE", "1");
+        {var}.put("DXVK_ASYNC", "1");
+        {var}.put("DXVK_FRAME_RATE", "60");
+        {var}.put("DXVK_CONFIG", "dxgi.maxDeviceMemory=3072;dxgi.maxSharedMemory=3072;dxgi.syncInterval=1;");
+        {var}.put("PULSE_LATENCY_MSEC", "60");
+        {var}.put("WINEDLLOVERRIDES", "winemenubuilder.exe=d");
+        return {var};'''
+        new_btxt = re.sub(rf'return\s+{var}\s*;', gpu_opt_inject, btxt, count=1)
+        if new_btxt != btxt:
+            bfile.write_text(new_btxt, encoding="utf-8")
+            print("Injected Mali-G68 GPU + VRAM + Audio Optimization #2 into:", bfile)
+
+# 8. Tune C++ NDK native libraries specifically for Dimensity 7050 Cortex-A78
+cmake_file = root / "app/src/main/cpp/CMakeLists.txt"
+if cmake_file.exists():
+    cmtxt = cmake_file.read_text(encoding="utf-8", errors="ignore")
+    if "RX_CORTEX_A78_OPT" not in cmtxt:
+        cmtxt = "# RX_CORTEX_A78_OPT\nadd_compile_options(-O3 -mtune=cortex-a78)\n" + cmtxt
+        cmake_file.write_text(cmtxt, encoding="utf-8")
+        print("Applied Cortex-A78 -O3 C++ tuning in:", cmake_file)
