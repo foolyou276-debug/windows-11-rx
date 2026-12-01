@@ -98,3 +98,19 @@ for cxml in root.rglob("colors.xml"):
         print("Applied Dark Red & White RX Glass colors in:", cxml)
 
 print("Deep Windows 11 RX rebrand complete!")
+
+# 4. Ensure full Internet + Network + Cleartext Traffic for Windows apps & browsers
+manifest = root / "app/src/main/AndroidManifest.xml"
+if manifest.exists():
+    mtxt = manifest.read_text(encoding="utf-8", errors="ignore")
+    for perm in [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+    ]:
+        if perm not in mtxt:
+            mtxt = mtxt.replace("<application", f'    <uses-permission android:name="{perm}" />\n\n    <application', 1)
+    if "usesCleartextTraffic" not in mtxt:
+        mtxt = mtxt.replace("<application", '<application\n        android:usesCleartextTraffic="true"', 1)
+    manifest.write_text(mtxt, encoding="utf-8")
+    print("Enabled full Internet + Cleartext Traffic in:", manifest)
