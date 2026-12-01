@@ -1,4 +1,4 @@
-name: Build Windows 11 RX (Java + C++ + Rust) APK
+name: Build Windows 11 RX (Custom Cortex-A78 Box64 + Rust + OPPO Turbo)
 
 on:
   push:
@@ -32,28 +32,47 @@ jobs:
         with:
           packages: 'platforms;android-34 build-tools;35.0.0 ndk;29.0.14206865 cmake;3.22.1'
 
-      - name: Build Rust Native Core (librx_rust_core.so for Dimensity 7050 Cortex-A78)
+      - name: Game-Changer #1 — Compile Latest Box64 from Source for Dimensity 7050 (Cortex-A78)
+        run: |
+          git clone --depth 1 https://github.com/ptitSeb/box64.git box64-src
+          mkdir -p box64-src/build winlator-src/app/src/main/jniLibs/arm64-v8a
+          cd box64-src/build
+          "$ANDROID_HOME/cmake/3.22.1/bin/cmake" .. \
+            -GNinja \
+            -DCMAKE_MAKE_PROGRAM="$ANDROID_HOME/cmake/3.22.1/bin/ninja" \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/29.0.14206865/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DANDROID=1 \
+            -DARM_DYNAREC=ON \
+            -DBAD_SIGNAL=ON \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS="-O3 -mcpu=cortex-a78"
+          "$ANDROID_HOME/cmake/3.22.1/bin/ninja" -j$(nproc)
+          cp box64 ../../winlator-src/app/src/main/jniLibs/arm64-v8a/libbox64_rx_a78.so
+          ls -lh ../../winlator-src/app/src/main/jniLibs/arm64-v8a/libbox64_rx_a78.so
+
+      - name: Build Rust Native Core (librx_rust_core.so for Cortex-A78)
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
           CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS: "-C target-cpu=cortex-a78"
         run: |
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
-          mkdir -p winlator-src/app/src/main/jniLibs
           cd rx_rust_core
           cargo ndk -t arm64-v8a --platform 26 -o ../winlator-src/app/src/main/jniLibs build --release
 
-      - name: Apply Windows 11 RX Java Dashboard, Branding, Icons & Internet Patch
+      - name: Apply Windows 11 RX Patcher (Dashboard + OPPO Turbo + Box64/Mali-G68 Tuning)
         run: python3 rx_patcher.py winlator-src
 
-      - name: Build Full Windows 11 RX APK (Java + C++ + Rust)
+      - name: Build Full Windows 11 RX APK
         working-directory: winlator-src
         run: |
           chmod +x gradlew
           ./gradlew assembleStandardDebug --no-daemon --stacktrace
 
-      - name: Upload Windows 11 RX Tri-Language APK
+      - name: Upload Windows 11 RX Ultimate APK
         uses: actions/upload-artifact@v4
         with:
-          name: Windows11-RX-Java-Cpp-Rust-APK
+          name: Windows11-RX-Ultimate-D7050-APK
           path: winlator-src/app/build/outputs/apk/standard/debug/*.apk

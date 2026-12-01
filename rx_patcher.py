@@ -514,3 +514,32 @@ if manifest.exists():
         mtxt = mtxt.replace("<application", '<application\n        android:hardwareAccelerated="true"', 1)
     manifest.write_text(mtxt, encoding="utf-8")
     print("Ensured largeHeap & hardwareAccelerated in:", manifest)
+
+# 11. Game-Changer #2: Inject OPPO Turbo Unlocker (Fixed Performance Mode + AOT Speed + Real Force-Stop) into RxHomeActivity
+rx_home = root / "app/src/main/java/com/r4x/win11rx/RxHomeActivity.java"
+if rx_home.exists():
+    htxt = rx_home.read_text(encoding="utf-8", errors="ignore")
+    if "OPPO_TURBO_UNLOCKED" not in htxt:
+        turbo_block = '''
+        // OPPO_TURBO_UNLOCKED: Real Shizuku/rish Fixed Performance + AOT Speed + Deep Force-Stop
+        try {
+            java.io.File rish = new java.io.File(getFilesDir(), "rish");
+            if (rish.exists() && rish.canExecute()) {
+                new ProcessBuilder(rish.getAbsolutePath(), "-c", "cmd power set-fixed-performance-mode-enabled true").start().waitFor();
+                new ProcessBuilder(rish.getAbsolutePath(), "-c", "cmd package compile -m speed " + getPackageName()).start();
+                for (ApplicationInfo app : getPackageManager().getInstalledApplications(0)) {
+                    if ((app.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !app.packageName.equals(getPackageName())) {
+                        new ProcessBuilder(rish.getAbsolutePath(), "-c", "am force-stop " + app.packageName).start().waitFor();
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        System.gc();'''
+        htxt = htxt.replace("System.gc();", turbo_block, 1)
+        # Show custom Cortex-A78 Box64 status badge on subtitle
+        htxt = htxt.replace(
+            'Java UI • C++ Wine/Box64 • Rust Core (',
+            'Java UI • Custom Cortex-A78 Box64 • Rust Core ('
+        )
+        rx_home.write_text(htxt, encoding="utf-8")
+        print("Injected Game-Changer #2 (OPPO Turbo Unlocker) into RxHomeActivity.java!")
