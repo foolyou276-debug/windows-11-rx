@@ -690,3 +690,82 @@ for bfile in root.rglob("Box64PresetManager.java"):
         if new_btxt != btxt:
             bfile.write_text(new_btxt, encoding="utf-8")
             print("Injected Fast IPC + Box64 Dynacache into:", bfile)
+
+# 15. Official Android ADPF (PerformanceHintManager + Thermal Headroom) — Direct Dimensity 7050 CPU Hotline
+pkg_dir = root / "app/src/main/java/com/r4x/win11rx"
+pkg_dir.mkdir(parents=True, exist_ok=True)
+
+(pkg_dir / "RxAdpfController.java").write_text('''package com.r4x.win11rx;
+
+import android.content.Context;
+import android.os.Build;
+import android.os.PerformanceHintManager;
+import android.os.PowerManager;
+import android.os.Process;
+
+public final class RxAdpfController {
+    private static PerformanceHintManager.Session activeSession = null;
+    public static boolean isActive = false;
+
+    public static boolean activate(Context ctx) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                PerformanceHintManager mgr = ctx.getSystemService(PerformanceHintManager.class);
+                if (mgr != null) {
+                    if (activeSession != null) {
+                        try { activeSession.close(); } catch (Throwable ignored) {}
+                    }
+                    // Tell MediaTek Dimensity 7050 kernel scheduler directly: 16.6ms (60 FPS) target
+                    activeSession = mgr.createHintSession(new int[]{Process.myTid()}, 16_666_666L);
+                    if (activeSession != null) {
+                        activeSession.reportActualWorkDuration(16_666_666L);
+                        isActive = true;
+                        return true;
+                    }
+                }
+            } catch (Throwable ignored) {}
+        }
+        return false;
+    }
+
+    public static float getThermalHeadroom(Context ctx) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+                if (pm != null) return pm.getThermalHeadroom(5);
+            } catch (Throwable ignored) {}
+        }
+        return -1f;
+    }
+}
+''', encoding="utf-8")
+
+# Hook ADPF directly into RxHomeActivity + XServerDisplayActivity (stays boosted while .exe runs!)
+rx_home = pkg_dir / "RxHomeActivity.java"
+if rx_home.exists():
+    htxt = rx_home.read_text(encoding="utf-8", errors="ignore")
+    if "RxAdpfController.activate" not in htxt:
+        htxt = htxt.replace(
+            'if (all8Cores && RxRustCore.loaded) {',
+            'RxAdpfController.activate(this);\n        if (all8Cores && RxRustCore.loaded) {',
+            1
+        )
+        htxt = htxt.replace(
+            'sub.setText("Java UI • Custom Cortex-A78 Box64 • Rust Core (" + (RxRustCore.loaded ? "ACTIVE" : "FALLBACK") + ")");',
+            'sub.setText("ADPF: " + (RxAdpfController.isActive ? "BOOSTED" : "STD") + " • Rust Core: " + (RxRustCore.loaded ? "ON" : "OFF") + " • Mali ZeroFG + Colab T4");'
+        )
+        rx_home.write_text(htxt, encoding="utf-8")
+        print("Hooked Android ADPF into RxHomeActivity.java!")
+
+for xact in root.rglob("XServerDisplayActivity.java"):
+    xtxt = xact.read_text(encoding="utf-8", errors="ignore")
+    if "RxAdpfController.activate" not in xtxt:
+        new_xtxt = re.sub(
+            r'(super\.onCreate\s*\([^)]*\)\s*;)',
+            r'\1\n        com.r4x.win11rx.RxAdpfController.activate(this);',
+            xtxt,
+            count=1
+        )
+        if new_xtxt != xtxt:
+            xact.write_text(new_xtxt, encoding="utf-8")
+            print("Hooked Android ADPF live into XServerDisplayActivity.java!")
