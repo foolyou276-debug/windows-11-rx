@@ -425,3 +425,35 @@ public class RxHomeActivity extends AppCompatActivity {{
 }}
 ''', encoding="utf-8")
 print("Tri-Language Windows 11 RX (Java + C++ + Rust) patch complete!")
+
+# 6. Real Box64 Dimensity 7050 (ARMv8.2-A Cortex-A78) Zero-Stutter Engine Patch
+box64_patched = False
+for bfile in root.rglob("Box64PresetManager.java"):
+    btxt = bfile.read_text(encoding="utf-8", errors="ignore")
+    # Detect exact EnvVars variable name used in getEnvVars()
+    m_var = re.search(r'EnvVars\s+(\w+)\s*=\s*new\s+EnvVars\(\)\s*;', btxt)
+    if m_var and "RX_BOX64_D7050_TUNED" not in btxt:
+        var = m_var.group(1)
+        rx_box64_inject = f'''
+        // === RX_BOX64_D7050_TUNED: Dimensity 7050 (ARMv8.2-A Cortex-A78 + 8 Cores) Zero-Stutter Tuning ===
+        {var}.put("BOX64_DYNAREC_CALLRET", "1");
+        {var}.put("BOX64_DYNAREC_WAIT", "1");
+        {var}.put("BOX64_DYNAREC_NATIVEFLAGS", "1");
+        {var}.put("BOX64_DYNAREC_FORWARD", "256");
+        {var}.put("BOX64_DYNAREC_FASTNAN", "1");
+        {var}.put("BOX64_DYNAREC_FASTROUND", "1");
+        {var}.put("BOX64_DYNAREC_X87DOUBLE", "0");
+        {var}.put("BOX64_PREFER_WRAPPED", "1");
+        {var}.put("BOX64_AVX", "1");
+        {var}.put("BOX64_MAXCPU", "8");
+        {var}.put("WINEESYNC", "1");
+        {var}.put("WINEDEBUG", "-all");
+        return {var};'''
+        new_btxt = re.sub(rf'return\s+{var}\s*;', rx_box64_inject, btxt, count=1)
+        if new_btxt != btxt:
+            bfile.write_text(new_btxt, encoding="utf-8")
+            box64_patched = True
+            print("Injected Dimensity 7050 Box64 Zero-Stutter Tuning into:", bfile)
+
+if not box64_patched:
+    print("Note: Box64PresetManager.java not matched; skipping Box64 preset patch.")
