@@ -671,3 +671,22 @@ for bfile in root.rglob("Box64PresetManager.java"):
         if new_btxt != btxt:
             bfile.write_text(new_btxt, encoding="utf-8")
             print("Injected Box64 <-> CPU Fast-Talk Bridge into:", bfile)
+
+# 14. Fast IPC (Wine Shared Memory + Large Address Aware) & Box64 Dynacache
+for bfile in root.rglob("Box64PresetManager.java"):
+    btxt = bfile.read_text(encoding="utf-8", errors="ignore")
+    m_var = re.search(r'EnvVars\s+(\w+)\s*=\s*new\s+EnvVars\(\)\s*;', btxt)
+    if m_var and "RX_FAST_IPC_DYNACACHE" not in btxt:
+        var = m_var.group(1)
+        ipc_patch = f'''
+        // === RX_FAST_IPC_DYNACACHE: Fast Wine Thread IPC + Box64 Translated Code Cache ===
+        {var}.put("STAGING_SHARED_MEMORY", "1");
+        {var}.put("WINE_LARGE_ADDRESS_AWARE", "1");
+        {var}.put("BOX64_DYNACACHE", "1");
+        {var}.put("BOX64_MMAP32", "1");
+        {var}.put("BOX64_NOBANNER", "1");
+        return {var};'''
+        new_btxt = re.sub(rf'return\s+{var}\s*;', ipc_patch, btxt, count=1)
+        if new_btxt != btxt:
+            bfile.write_text(new_btxt, encoding="utf-8")
+            print("Injected Fast IPC + Box64 Dynacache into:", bfile)
